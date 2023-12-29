@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34330.188
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloodPressure", "BloodPressure\BloodPressure.csproj", "{C79F4901-A24D-4A04-84E0-342D88078F9A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "Infrastructure\Infrastructure.csproj", "{F06DB103-35A2-44AF-8ADB-8C4EE955474A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C79F4901-A24D-4A04-84E0-342D88078F9A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C79F4901-A24D-4A04-84E0-342D88078F9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C79F4901-A24D-4A04-84E0-342D88078F9A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C79F4901-A24D-4A04-84E0-342D88078F9A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F06DB103-35A2-44AF-8ADB-8C4EE955474A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F06DB103-35A2-44AF-8ADB-8C4EE955474A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F06DB103-35A2-44AF-8ADB-8C4EE955474A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F06DB103-35A2-44AF-8ADB-8C4EE955474A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B67A040E-BEFD-4DEE-A24A-C4424E253B83}
+	EndGlobalSection
+EndGlobal

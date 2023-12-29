@@ -1,0 +1,19 @@
+﻿@page "/myownpage"
+@rendermode InteractiveServer
+
+<PageTitle>My own page</PageTitle>
+
+<h1>My own page</h1>
+
+@* <p role="status">Current count: @currentCount</p>
+ *@
+<button class="btn btn-primary" @onclick="ButtonClick">Click me</button>
+
+@code {
+    // private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        //currentCount++;
+    }
+}
