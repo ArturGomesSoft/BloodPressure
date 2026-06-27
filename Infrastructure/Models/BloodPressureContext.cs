@@ -20,6 +20,8 @@ public class BloodPressureContext : DbContext
 
     public virtual DbSet<PatientEntity> Patients { get; set; }
 
+    public virtual DbSet<BloodPressureReadingEntity> BloodPressureReadings { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());

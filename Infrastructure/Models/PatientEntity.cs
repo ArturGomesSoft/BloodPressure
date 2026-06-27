@@ -17,4 +17,6 @@ public class PatientEntity
     public DateOnly? DateOfBirth { get; set; }
     public DateTime CreatedOn { get; set; }
     public Guid? CreatedBy { get; set; }
+    public float? Weight { get; set; }
+    public float? Height { get; set; }
 }

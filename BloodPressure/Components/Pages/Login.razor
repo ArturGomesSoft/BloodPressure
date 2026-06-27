@@ -1,0 +1,139 @@
+@page "/login"
+@using MudBlazor
+@inject NavigationManager NavigationManager
+
+<div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <MudContainer MaxWidth="MaxWidth.Small">
+        <MudPaper Elevation="10" Class="pa-8">
+            <MudStack Spacing="4" AlignItems="AlignItems.Center">
+                <!-- Logo/Title -->
+                <MudStack AlignItems="AlignItems.Center" Spacing="1">
+                    <MudIcon Icon="@Icons.Material.Filled.FavoriteBorder" Size="Size.Large" Color="Color.Error" />
+                    <MudText Typo="Typo.h4">Blood Pressure Tracker</MudText>
+                    <MudText Typo="Typo.body2" Align="Align.Center">
+                        Monitor your health and wellness
+                    </MudText>
+                </MudStack>
+
+                <!-- Login Form -->
+                <MudForm @ref="form" @bind-IsValid="@success" Class="w-100">
+                    <MudStack Spacing="3">
+                        <MudTextField @bind-Value="username"
+                                     Label="Username"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="Username is required"
+                                     FullWidth="true"
+                                     Adornment="Adornment.Start"
+                                     AdornmentIcon="@Icons.Material.Filled.Person" />
+
+                        <MudTextField @bind-Value="password"
+                                     Label="Password"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="Password is required"
+                                     FullWidth="true"
+                                     InputType="@(showPassword ? InputType.Text : InputType.Password)"
+                                     Adornment="Adornment.End"
+                                     AdornmentIcon="@(showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                     OnAdornmentClick="@(() => showPassword = !showPassword)" />
+
+                        <MudCheckBox T="bool" @bind-Checked="rememberMe" Label="Remember me" />
+
+                        <MudButton Variant="Variant.Filled"
+                                  Color="Color.Primary"
+                                  Size="Size.Large"
+                                  FullWidth="true"
+                                  OnClick="@HandleLogin"
+                                  Disabled="@isLoading">
+                            @if (isLoading)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                <MudText Class="ms-2">Logging in...</MudText>
+                            }
+                            else
+                            {
+                                <span>Login</span>
+                            }
+                        </MudButton>
+
+                        @if (!string.IsNullOrEmpty(errorMessage))
+                        {
+                            <MudAlert Severity="Severity.Error">@errorMessage</MudAlert>
+                        }
+                    </MudStack>
+                </MudForm>
+
+                <!-- Divider -->
+                <MudDivider />
+
+                <!-- Sign Up Link -->
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudText Typo="Typo.body2">Don't have an account?</MudText>
+                    <MudButton Variant="Variant.Outlined"
+                              Color="Color.Primary"
+                              FullWidth="true"
+                              OnClick="@(() => NavigationManager.NavigateTo("/register"))">
+                        Create Account
+                    </MudButton>
+                </MudStack>
+
+                <!-- Demo Info -->
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    <MudText Typo="Typo.caption">
+                        <strong>Demo Mode:</strong> For now, click the button below to proceed (authentication coming soon)
+                    </MudText>
+                </MudAlert>
+                <MudButton Variant="Variant.Filled"
+                          Color="Color.Success"
+                          FullWidth="true"
+                          OnClick="@(() => NavigationManager.NavigateTo("/"))">
+                    Continue to App (Demo)
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    </MudContainer>
+</div>
+
+@code {
+    private MudForm? form;
+    private bool success = false;
+    private bool isLoading = false;
+    private bool showPassword = false;
+    private bool rememberMe = false;
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string errorMessage = string.Empty;
+
+    private async Task HandleLogin()
+    {
+        if (form == null) return;
+
+        await form.ValidateAsync();
+
+        if (!form.IsValid)
+        {
+            errorMessage = "Please fill in all required fields";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            // TODO: Implement actual authentication logic
+            // For now, just show a demo message
+            await Task.Delay(1500); // Simulate network delay
+            NavigationManager.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

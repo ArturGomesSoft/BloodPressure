@@ -1,0 +1,150 @@
+@page "/"
+@using MudBlazor
+@using BloodPressure.Infrastructure.Services
+@inject BloodPressureService BloodPressureService
+@inject NavigationManager NavigationManager
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <MudStack Spacing="3">
+        <!-- Header -->
+        <MudPaper Elevation="1" Class="pa-4" Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h4" Style="color: white;">Welcome Back!</MudText>
+                <MudText Typo="Typo.body1" Style="color: rgba(255, 255, 255, 0.9);">Monitor your blood pressure and stay healthy</MudText>
+            </MudStack>
+        </MudPaper>
+
+        <!-- Quick Stats -->
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Elevation="1" Class="pa-4" Style="text-align: center;">
+                    <MudIcon Icon="@Icons.Material.Filled.Add" Size="Size.Large" Color="Color.Primary" Class="mb-2" />
+                    <MudText Typo="Typo.h6" Class="mb-1">Record Reading</MudText>
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Primary" 
+                               Size="Size.Small"
+                               OnClick="@(() => NavigationManager.NavigateTo("/record-reading"))">
+                        Go
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Elevation="1" Class="pa-4" Style="text-align: center;">
+                    <MudIcon Icon="@Icons.Material.Filled.History" Size="Size.Large" Color="Color.Secondary" Class="mb-2" />
+                    <MudText Typo="Typo.h6" Class="mb-1">View History</MudText>
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Secondary" 
+                               Size="Size.Small"
+                               OnClick="@(() => NavigationManager.NavigateTo("/reading-history"))">
+                        Go
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Elevation="1" Class="pa-4" Style="text-align: center;">
+                    <MudIcon Icon="@Icons.Material.Filled.BarChart" Size="Size.Large" Color="Color.Success" Class="mb-2" />
+                    <MudText Typo="Typo.h6" Class="mb-1">Analytics</MudText>
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Success" 
+                               Size="Size.Small"
+                               OnClick="@(() => NavigationManager.NavigateTo("/analytics"))">
+                        Go
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Elevation="1" Class="pa-4" Style="text-align: center;">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Size="Size.Large" Color="Color.Warning" Class="mb-2" />
+                    <MudText Typo="Typo.h6" Class="mb-1">Learn More</MudText>
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Warning" 
+                               Size="Size.Small">
+                        Go
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        <!-- Information Section -->
+        <MudPaper Elevation="1" Class="pa-4">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h5">Blood Pressure Categories</MudText>
+                <MudTable Items="@categories" Bordered="true" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Category</MudTh>
+                        <MudTh>Systolic (mmHg)</MudTh>
+                        <MudTh>Diastolic (mmHg)</MudTh>
+                        <MudTh>Status</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>
+                                <MudChip T="string" Color="@GetCategoryColor(@context.Category)" 
+                                         TextPosition="Absolute.Center">
+                                    @context.Category
+                                </MudChip>
+                            </MudTd>
+                        <MudTd>@context.Systolic</MudTd>
+                        <MudTd>@context.Diastolic</MudTd>
+                        <MudTd>@context.Status</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudStack>
+        </MudPaper>
+
+        <!-- Tips Section -->
+        <MudPaper Elevation="1" Class="pa-4">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h5">Tips for Accurate Readings</MudText>
+                <MudList T="string">
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        Rest for at least 5 minutes before taking a reading
+                    </MudListItem>
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        Sit with feet flat on the ground and back supported
+                    </MudListItem>
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        Keep your arm at heart level
+                    </MudListItem>
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        Avoid caffeine and exercise 30 minutes before measurement
+                    </MudListItem>
+                    <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                        Take multiple readings and record the average
+                    </MudListItem>
+                </MudList>
+            </MudStack>
+        </MudPaper>
+    </MudStack>
+</MudContainer>
+
+@code {
+    private List<BPCategory> categories = new()
+    {
+        new BPCategory { Category = "Normal", Systolic = "Less than 120", Diastolic = "Less than 80", Status = "Maintain lifestyle" },
+        new BPCategory { Category = "Elevated", Systolic = "120-129", Diastolic = "Less than 80", Status = "Monitor closely" },
+        new BPCategory { Category = "Stage 1 Hypertension", Systolic = "130-139", Diastolic = "80-89", Status = "Consult doctor" },
+        new BPCategory { Category = "Stage 2 Hypertension", Systolic = "140 or higher", Diastolic = "90 or higher", Status = "Seek medical care" },
+        new BPCategory { Category = "Hypertensive Crisis", Systolic = "Higher than 180", Diastolic = "Higher than 120", Status = "Emergency - Call 911" }
+    };
+
+    private Color GetCategoryColor(string category) => category switch
+    {
+        "Normal" => Color.Success,
+        "Elevated" => Color.Warning,
+        "Stage 1 Hypertension" => Color.Warning,
+        "Stage 2 Hypertension" => Color.Error,
+        "Hypertensive Crisis" => Color.Error,
+        _ => Color.Info
+    };
+
+    private class BPCategory
+    {
+        public string Category { get; set; } = string.Empty;
+        public string Systolic { get; set; } = string.Empty;
+        public string Diastolic { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+    }
+}

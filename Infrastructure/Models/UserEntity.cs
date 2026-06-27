@@ -16,3 +16,17 @@ public class UserEntity
 
     public DateTime? CreatedOn { get; set; }
 }
+
+
+public interface IMyInterface
+{
+    string GetValue();
+}
+
+public class MyInterface : IMyInterface
+{
+    public string GetValue()
+    {
+        throw new NotImplementedException();
+    }
+}

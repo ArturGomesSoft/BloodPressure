@@ -1,0 +1,205 @@
+@page "/register"
+@using MudBlazor
+@inject NavigationManager NavigationManager
+
+<div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <MudContainer MaxWidth="MaxWidth.Small">
+        <MudPaper Elevation="10" Class="pa-8">
+            <MudStack Spacing="4" AlignItems="AlignItems.Center">
+                <!-- Logo/Title -->
+                <MudStack AlignItems="AlignItems.Center" Spacing="1">
+                    <MudIcon Icon="@Icons.Material.Filled.FavoriteBorder" Size="Size.Large" Color="Color.Error" />
+                    <MudText Typo="Typo.h4" Align="Align.Center">Create Account</MudText>
+                    <MudText Typo="Typo.body2" Align="Align.Center">
+                        Join Blood Pressure Tracker today
+                    </MudText>
+                </MudStack>
+
+                <!-- Register Form -->
+                <MudForm @ref="form" @bind-IsValid="@success" Class="w-100">
+                    <MudStack Spacing="3">
+                        <MudTextField @bind-Value="firstName"
+                                     Label="First Name"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="First name is required"
+                                     FullWidth="true"
+                                     Adornment="Adornment.Start"
+                                     AdornmentIcon="@Icons.Material.Filled.Person" />
+
+                        <MudTextField @bind-Value="lastName"
+                                     Label="Last Name"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="Last name is required"
+                                     FullWidth="true"
+                                     Adornment="Adornment.Start"
+                                     AdornmentIcon="@Icons.Material.Filled.Person" />
+
+                        <MudTextField @bind-Value="email"
+                                     Label="Email"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="Email is required"
+                                     FullWidth="true"
+                                     InputType="InputType.Email"
+                                     Adornment="Adornment.Start"
+                                     AdornmentIcon="@Icons.Material.Filled.Email" />
+
+                        <MudTextField @bind-Value="username"
+                                     Label="Username"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="Username is required"
+                                     FullWidth="true"
+                                     Adornment="Adornment.Start"
+                                     AdornmentIcon="@Icons.Material.Filled.PersonAdd" />
+
+                        <MudTextField @bind-Value="password"
+                                     Label="Password"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="Password is required"
+                                     FullWidth="true"
+                                     InputType="@(showPassword ? InputType.Text : InputType.Password)"
+                                     Adornment="Adornment.End"
+                                     AdornmentIcon="@(showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                     OnAdornmentClick="@(() => showPassword = !showPassword)"
+                                     HelperText="Minimum 8 characters" />
+
+                        <MudTextField @bind-Value="confirmPassword"
+                                     Label="Confirm Password"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="Confirm password is required"
+                                     FullWidth="true"
+                                     InputType="@(showConfirmPassword ? InputType.Text : InputType.Password)"
+                                     Adornment="Adornment.End"
+                                     AdornmentIcon="@(showConfirmPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                     OnAdornmentClick="@(() => showConfirmPassword = !showConfirmPassword)" />
+
+                        <MudCheckBox T="bool" @bind-Checked="agreeTerms"
+                                    Label="I agree to the Terms of Service and Privacy Policy" />
+
+                        <MudButton Variant="Variant.Filled"
+                                  Color="Color.Primary"
+                                  Size="Size.Large"
+                                  FullWidth="true"
+                                  OnClick="@HandleRegister"
+                                  Disabled="@isLoading">
+                            @if (isLoading)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                <MudText Class="ms-2">Creating account...</MudText>
+                            }
+                            else
+                            {
+                                <span>Create Account</span>
+                            }
+                        </MudButton>
+
+                        @if (!string.IsNullOrEmpty(errorMessage))
+                        {
+                            <MudAlert Severity="Severity.Error">@errorMessage</MudAlert>
+                        }
+
+                        @if (!string.IsNullOrEmpty(successMessage))
+                        {
+                            <MudAlert Severity="Severity.Success">@successMessage</MudAlert>
+                        }
+                    </MudStack>
+                </MudForm>
+
+                <!-- Divider -->
+                <MudDivider />
+
+                <!-- Login Link -->
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudText Typo="Typo.body2">Already have an account?</MudText>
+                    <MudButton Variant="Variant.Outlined"
+                              Color="Color.Primary"
+                              FullWidth="true"
+                              OnClick="@(() => NavigationManager.NavigateTo("/login"))">
+                        Login
+                    </MudButton>
+                </MudStack>
+
+                <!-- Demo Info -->
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    <MudText Typo="Typo.caption">
+                        <strong>Demo Mode:</strong> For now, click the button below to proceed (registration coming soon)
+                    </MudText>
+                </MudAlert>
+                <MudButton Variant="Variant.Filled"
+                          Color="Color.Success"
+                          FullWidth="true"
+                          OnClick="@(() => NavigationManager.NavigateTo("/"))">
+                    Continue to App (Demo)
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    </MudContainer>
+</div>
+
+@code {
+    private MudForm? form;
+    private bool success = false;
+    private bool isLoading = false;
+    private bool showPassword = false;
+    private bool showConfirmPassword = false;
+    private bool agreeTerms = false;
+    private string firstName = string.Empty;
+    private string lastName = string.Empty;
+    private string email = string.Empty;
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string confirmPassword = string.Empty;
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    private async Task HandleRegister()
+    {
+        if (form == null) return;
+
+        await form.ValidateAsync();
+
+        if (!form.IsValid)
+        {
+            errorMessage = "Please fix the errors above";
+            return;
+        }
+
+        if (!agreeTerms)
+        {
+            errorMessage = "You must agree to the terms and conditions";
+            return;
+        }
+
+        if (password != confirmPassword)
+        {
+            errorMessage = "Passwords don't match";
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        try
+        {
+            // TODO: Implement actual registration logic
+            await Task.Delay(1500); // Simulate network delay
+            successMessage = "Account created successfully! Redirecting to login...";
+            await Task.Delay(2000);
+            NavigationManager.NavigateTo("/login");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

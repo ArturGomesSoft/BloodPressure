@@ -1,0 +1,243 @@
+@page "/analytics"
+@using MudBlazor
+@using BloodPressure.Infrastructure.Models
+@using BloodPressure.Infrastructure.Services
+@inject BloodPressureService BloodPressureService
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <MudStack Spacing="3">
+        <!-- Header -->
+        <MudPaper Elevation="1" Class="pa-4">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h4">Analytics & Trends</MudText>
+                <MudText Typo="Typo.body2">View your blood pressure trends and statistics</MudText>
+            </MudStack>
+        </MudPaper>
+
+        <!-- Time Period Selector -->
+        <MudPaper Elevation="1" Class="pa-4">
+            <MudStack Row="true" Spacing="2">
+                <MudButton Variant="@(selectedPeriod == "7days" ? Variant.Filled : Variant.Outlined)"
+                          Color="Color.Primary"
+                          OnClick="@(() => SelectPeriod("7days"))">
+                    Last 7 Days
+                </MudButton>
+                <MudButton Variant="@(selectedPeriod == "30days" ? Variant.Filled : Variant.Outlined)"
+                          Color="Color.Primary"
+                          OnClick="@(() => SelectPeriod("30days"))">
+                    Last 30 Days
+                </MudButton>
+                <MudButton Variant="@(selectedPeriod == "90days" ? Variant.Filled : Variant.Outlined)"
+                          Color="Color.Primary"
+                          OnClick="@(() => SelectPeriod("90days"))">
+                    Last 90 Days
+                </MudButton>
+                <MudButton Variant="@(selectedPeriod == "all" ? Variant.Filled : Variant.Outlined)"
+                          Color="Color.Primary"
+                          OnClick="@(() => SelectPeriod("all"))">
+                    All Time
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+
+        @if (isLoading)
+        {
+            <MudPaper Elevation="1" Class="pa-4" Style="text-align: center;">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                <MudText Class="mt-2">Loading analytics...</MudText>
+            </MudPaper>
+        }
+        else if (filteredReadings.Count == 0)
+        {
+            <MudPaper Elevation="1" Class="pa-4">
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Size="Size.Large" Color="Color.Warning" />
+                    <MudText Typo="Typo.h6">No data available</MudText>
+                    <MudText Typo="Typo.body2">Record blood pressure readings to see analytics</MudText>
+                </MudStack>
+            </MudPaper>
+        }
+        else
+        {
+            <!-- Statistics Cards -->
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="6" md="3">
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.caption">Average Systolic</MudText>
+                            <MudText Typo="Typo.h4">@stats.AverageSystolic</MudText>
+                            <MudText Typo="Typo.body2">mmHg</MudText>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="3">
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.caption">Average Diastolic</MudText>
+                            <MudText Typo="Typo.h4">@stats.AverageDiastolic</MudText>
+                            <MudText Typo="Typo.body2">mmHg</MudText>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="3">
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.caption">Highest Systolic</MudText>
+                            <MudText Typo="Typo.h4">@stats.HighestSystolic</MudText>
+                            <MudText Typo="Typo.body2">mmHg</MudText>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="3">
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.caption">Lowest Systolic</MudText>
+                            <MudText Typo="Typo.h4">@stats.LowestSystolic</MudText>
+                            <MudText Typo="Typo.body2">mmHg</MudText>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+            </MudGrid>
+
+            <!-- Reading Pattern Table -->
+            <MudPaper Elevation="1" Class="pa-4">
+                <MudText Typo="Typo.h5" Class="mb-4">Recent Readings</MudText>
+                <MudTable Items="@filteredReadings.Take(10)" Bordered="true" Striped="true" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Date</MudTh>
+                        <MudTh>Systolic</MudTh>
+                        <MudTh>Diastolic</MudTh>
+                        <MudTh>Category</MudTh>
+                        <MudTh>Trend</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.RecordedAt.ToString("MM/dd/yyyy HH:mm")</MudTd>
+                        <MudTd>
+                            <MudChip T="string" Color="@GetSystolicColor(context.Systolic)" TextPosition="Absolute.Center" Size="Size.Small">
+                                @context.Systolic
+                            </MudChip>
+                        </MudTd>
+                        <MudTd>
+                            <MudChip T="string" Color="@GetDiastolicColor(context.Diastolic)" TextPosition="Absolute.Center" Size="Size.Small">
+                                @context.Diastolic
+                            </MudChip>
+                        </MudTd>
+                        <MudTd>
+                            @{
+                                var category = BloodPressureService.GetBloodPressureCategory(context.Systolic, context.Diastolic);
+                                <MudChip T="string" Color="@GetCategoryColor(category)" TextPosition="Absolute.Center" Size="Size.Small">
+                                    @category
+                                </MudChip>
+                            }
+                        </MudTd>
+                        <MudTd>
+                            @{
+                                var previousReading = filteredReadings.FirstOrDefault(r => r.RecordedAt < context.RecordedAt);
+                                if (previousReading != null)
+                                {
+                                    var systolicTrend = context.Systolic - previousReading.Systolic;
+                                    if (systolicTrend > 0)
+                                    {
+                                        <MudIcon Icon="@Icons.Material.Filled.TrendingUp" Color="Color.Error" Size="Size.Small" />
+                                        <span>+@systolicTrend</span>
+                                    }
+                                    else if (systolicTrend < 0)
+                                    {
+                                        <MudIcon Icon="@Icons.Material.Filled.TrendingDown" Color="Color.Success" Size="Size.Small" />
+                                        <span>@systolicTrend</span>
+                                    }
+                                    else
+                                    {
+                                        <MudIcon Icon="@Icons.Material.Filled.DragHandle" Size="Size.Small" />
+                                        <span>No change</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <MudText Typo="Typo.body2">-</MudText>
+                                }
+                            }
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudPaper>
+        }
+    </MudStack>
+</MudContainer>
+
+@code {
+    private List<BloodPressureReadingEntity> allReadings = new();
+    private List<BloodPressureReadingEntity> filteredReadings = new();
+    private BloodPressureStatistics stats = new();
+    private bool isLoading = false;
+    private string selectedPeriod = "30days";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAnalytics();
+    }
+
+    private async Task LoadAnalytics()
+    {
+        isLoading = true;
+        try
+        {
+            // Temporary user ID - replace with actual authentication later
+            Guid userId = Guid.Parse("12345678-1234-1234-1234-123456789012");
+            allReadings = await BloodPressureService.GetUserReadingsAsync(userId);
+            await SelectPeriod(selectedPeriod);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SelectPeriod(string period)
+    {
+        selectedPeriod = period;
+
+        var now = DateTime.Now;
+        DateTime startDate = period switch
+        {
+            "7days" => now.AddDays(-7),
+            "30days" => now.AddDays(-30),
+            "90days" => now.AddDays(-90),
+            "all" => DateTime.MinValue,
+            _ => now.AddDays(-30)
+        };
+
+        filteredReadings = allReadings
+            .Where(r => r.RecordedAt >= startDate)
+            .OrderBy(r => r.RecordedAt)
+            .ToList();
+
+        stats = BloodPressureService.CalculateStatistics(filteredReadings);
+        StateHasChanged();
+    }
+
+    private Color GetSystolicColor(int systolic) => systolic switch
+    {
+        < 120 => Color.Success,
+        < 130 => Color.Success,
+        < 140 => Color.Warning,
+        >= 140 => Color.Error
+    };
+
+    private Color GetDiastolicColor(int diastolic) => diastolic switch
+    {
+        < 80 => Color.Success,
+        < 90 => Color.Warning,
+        >= 90 => Color.Error
+    };
+
+    private Color GetCategoryColor(string category) => category switch
+    {
+        "Normal" => Color.Success,
+        "Elevated" => Color.Warning,
+        "Stage 1 Hypertension" => Color.Warning,
+        "Stage 2 Hypertension" => Color.Error,
+        "Hypertensive Crisis" => Color.Error,
+        _ => Color.Info
+    };
+}

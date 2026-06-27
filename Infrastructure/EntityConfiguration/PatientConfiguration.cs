@@ -27,5 +27,7 @@ public class PatientConfiguration : IEntityTypeConfiguration<PatientEntity>
             .HasConversion(new GenderValueConverter());
         builder.Property(x => x.CreatedOn).HasColumnName("CreatedOn");
         builder.Property(x => x.CreatedBy).HasColumnName("CreatedBy");
+        builder.Property(x => x.Weight).HasColumnName("Weight");
+        builder.Property(x => x.Height).HasColumnName("Height");
     }
 }

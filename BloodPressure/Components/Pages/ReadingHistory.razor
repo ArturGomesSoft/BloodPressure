@@ -1,0 +1,250 @@
+@page "/reading-history"
+@using MudBlazor
+@using BloodPressure.Infrastructure.Models
+@using BloodPressure.Infrastructure.Services
+@inject BloodPressureService BloodPressureService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <MudStack Spacing="3">
+        <!-- Header -->
+        <MudPaper Elevation="1" Class="pa-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <div>
+                    <MudText Typo="Typo.h4">Reading History</MudText>
+                    <MudText Typo="Typo.body2">View and manage your blood pressure readings</MudText>
+                </div>
+                <MudSpacer />
+                <MudButton Variant="Variant.Filled"
+                          Color="Color.Primary"
+                          StartIcon="@Icons.Material.Filled.Add"
+                          Href="/record-reading">
+                    New Reading
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+
+        <!-- Data Grid -->
+        @if (isLoading)
+        {
+            <MudPaper Elevation="1" Class="pa-4" Style="text-align: center;">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                <MudText Class="mt-2">Loading readings...</MudText>
+            </MudPaper>
+        }
+        else if (readings.Count == 0)
+        {
+            <MudPaper Elevation="1" Class="pa-4">
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Size="Size.Large" Color="Color.Warning" />
+                    <MudText Typo="Typo.h6">No readings found</MudText>
+                    <MudText Typo="Typo.body2">Start by recording your first blood pressure reading</MudText>
+                    <MudButton Variant="Variant.Filled"
+                              Color="Color.Primary"
+                              Href="/record-reading"
+                              Class="mt-2">
+                        Record First Reading
+                    </MudButton>
+                </MudStack>
+            </MudPaper>
+        }
+        else
+        {
+            <MudPaper Elevation="1" Class="pa-4">
+                <MudStack Spacing="3">
+                    <MudTextField @bind-Value="searchString"
+                                 Placeholder="Search readings..."
+                                 Adornment="Adornment.Start"
+                                 AdornmentIcon="@Icons.Material.Filled.Search"
+                                 FullWidth="true"
+                                 Class="mt-0">
+                    </MudTextField>
+
+                    <MudTable Items="@filteredReadings"
+                             Bordered="true"
+                             Striped="true"
+                             Dense="false"
+                             Hover="true">
+                        <HeaderContent>
+                            <MudTh>Date & Time</MudTh>
+                            <MudTh>Systolic</MudTh>
+                            <MudTh>Diastolic</MudTh>
+                            <MudTh>Pulse</MudTh>
+                            <MudTh>Notes</MudTh>
+                            <MudTh>Actions</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.RecordedAt.ToString("MM/dd/yyyy HH:mm")</MudTd>
+                            <MudTd>
+                                <MudChip T="string" Color="@GetSystolicColor(@context.Systolic)"
+                                        TextPosition="Absolute.Center"
+                                        Size="Size.Small">
+                                    @context.Systolic mmHg
+                                </MudChip>
+                            </MudTd>
+                            <MudTd>
+                                <MudChip T="string" Color="@GetDiastolicColor(@context.Diastolic)"
+                                        TextPosition="Absolute.Center"
+                                        Size="Size.Small">
+                                    @context.Diastolic mmHg
+                                </MudChip>
+                            </MudTd>
+                            <MudTd>
+                                @if (context.Pulse.HasValue)
+                                {
+                                    <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small">
+                                        @context.Pulse bpm
+                                    </MudChip>
+                                }
+                                else
+                                {
+                                    <MudText Typo="Typo.body2">-</MudText>
+                                }
+                            </MudTd>
+                            <MudTd>
+                                @if (!string.IsNullOrEmpty(context.Notes))
+                                {
+                                    <MudTooltip Text="@context.Notes">
+                                        <MudText Typo="Typo.body2" Style="max-width: 150px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                                            @context.Notes
+                                        </MudText>
+                                    </MudTooltip>
+                                }
+                                else
+                                {
+                                    <MudText Typo="Typo.body2">-</MudText>
+                                }
+                            </MudTd>
+                            <MudTd>
+                                <MudStack Row="true" Spacing="1">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                  Size="Size.Small"
+                                                  Color="Color.Error"
+                                                  OnClick="@(() => DeleteReading(context))" />
+                                </MudStack>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </MudStack>
+            </MudPaper>
+
+            <!-- Statistics Card -->
+            <MudPaper Elevation="1" Class="pa-4">
+                <MudText Typo="Typo.h5" Class="mb-4">Statistics</MudText>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudPaper Class="pa-3" Elevation="0" Style="background-color: #e3f2fd; border-left: 4px solid #1976d2;">
+                            <MudText Typo="Typo.body2">Avg. Systolic</MudText>
+                            <MudText Typo="Typo.h6">@stats.AverageSystolic mmHg</MudText>
+                        </MudPaper>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudPaper Class="pa-3" Elevation="0" Style="background-color: #f3e5f5; border-left: 4px solid #7b1fa2;">
+                            <MudText Typo="Typo.body2">Avg. Diastolic</MudText>
+                            <MudText Typo="Typo.h6">@stats.AverageDiastolic mmHg</MudText>
+                        </MudPaper>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudPaper Class="pa-3" Elevation="0" Style="background-color: #e8f5e9; border-left: 4px solid #388e3c;">
+                            <MudText Typo="Typo.body2">@(stats.AveragePulse.HasValue ? "Avg. Pulse" : "Pulse Data")</MudText>
+                            <MudText Typo="Typo.h6">@(stats.AveragePulse?.ToString() ?? "N/A") @(stats.AveragePulse.HasValue ? "bpm" : "")</MudText>
+                        </MudPaper>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudPaper Class="pa-3" Elevation="0" Style="background-color: #fff3e0; border-left: 4px solid #f57c00;">
+                            <MudText Typo="Typo.body2">Total Readings</MudText>
+                            <MudText Typo="Typo.h6">@stats.ReadingCount</MudText>
+                        </MudPaper>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        }
+    </MudStack>
+</MudContainer>
+
+@code {
+    private List<BloodPressureReadingEntity> readings = new();
+    private List<BloodPressureReadingEntity> filteredReadings = new();
+    private bool isLoading = false;
+    private string searchString = string.Empty;
+    private BloodPressureStatistics stats = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadReadings();
+    }
+
+    protected override void OnParametersSet()
+    {
+        FilterReadings();
+    }
+
+    private async Task LoadReadings()
+    {
+        isLoading = true;
+        try
+        {
+            // Temporary user ID - replace with actual authentication later
+            Guid userId = Guid.Parse("12345678-1234-1234-1234-123456789012");
+            readings = await BloodPressureService.GetUserReadingsAsync(userId);
+            FilterReadings();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading readings: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void FilterReadings()
+    {
+        if (string.IsNullOrWhiteSpace(searchString))
+        {
+            filteredReadings = readings;
+        }
+        else
+        {
+            filteredReadings = readings.Where(r =>
+                r.Systolic.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                r.Diastolic.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                r.RecordedAt.ToString().Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                (r.Notes?.Contains(searchString, StringComparison.OrdinalIgnoreCase) == true)
+            ).ToList();
+        }
+
+        stats = BloodPressureService.CalculateStatistics(filteredReadings);
+        StateHasChanged();
+    }
+
+    private async Task DeleteReading(BloodPressureReadingEntity reading)
+    {
+        try
+        {
+            await BloodPressureService.DeleteReadingAsync(reading.Id);
+            Snackbar.Add("Reading deleted successfully", Severity.Success);
+            await LoadReadings();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error deleting reading: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private Color GetSystolicColor(int systolic) => systolic switch
+    {
+        < 120 => Color.Success,
+        < 130 => Color.Success,
+        < 140 => Color.Warning,
+        >= 140 => Color.Error
+    };
+
+    private Color GetDiastolicColor(int diastolic) => diastolic switch
+    {
+        < 80 => Color.Success,
+        < 90 => Color.Warning,
+        >= 90 => Color.Error
+    };
+}

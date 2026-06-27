@@ -10,12 +10,11 @@ namespace BloodPressure.Infrastructure.Converters;
 
 public class GenderValueConverter : ValueConverter<EnumGender, int>
 {
-
     public GenderValueConverter(ConverterMappingHints? mappingHints = null)
-       : base(
-           v => ConvertToProvider(v),
-           v => ConvertFromProvider(v),
-           mappingHints)
+   : base(
+       v => ConvertToProvider(v),
+       v => ConvertFromProvider(v),
+       mappingHints)
     {
     }
 
@@ -26,7 +25,7 @@ public class GenderValueConverter : ValueConverter<EnumGender, int>
 
     private static new EnumGender ConvertFromProvider(int value)
     {
-        if(Enum.IsDefined(typeof(EnumGender), value))
+        if (Enum.IsDefined(typeof(EnumGender), value))
         {
             return (EnumGender)value;
         }

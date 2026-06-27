@@ -1,0 +1,256 @@
+@page "/record-reading"
+@using MudBlazor
+@using BloodPressure.Infrastructure.Services
+@inject BloodPressureService BloodPressureService
+@inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
+
+<MudContainer MaxWidth="MaxWidth.Small">
+    <MudStack Spacing="3">
+        <!-- Header -->
+        <MudPaper Elevation="1" Class="pa-4">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h4">Record Blood Pressure Reading</MudText>
+                <MudText Typo="Typo.body2" >Enter your blood pressure measurements below</MudText>
+            </MudStack>
+        </MudPaper>
+
+        <!-- Form -->
+        <MudPaper Elevation="1" Class="pa-4">
+            <MudForm @ref="form" @bind-IsValid="@success">
+                <MudStack Spacing="3">
+                    <!-- Systolic -->
+                    <MudNumericField @bind-Value="reading.Systolic"
+                                    For="@(() => reading.Systolic)"
+                                    Label="Systolic (mmHg)"
+                                    Min="0"
+                                    Max="300"
+                                    Required="true"
+                                    RequiredError="Systolic reading is required"
+                                    Variant="Variant.Outlined"
+                                    Adornment="Adornment.End"
+                                    AdornmentText="mmHg" />
+
+                    <!-- Diastolic -->
+                    <MudNumericField @bind-Value="reading.Diastolic"
+                                    For="@(() => reading.Diastolic)"
+                                    Label="Diastolic (mmHg)"
+                                    Min="0"
+                                    Max="200"
+                                    Required="true"
+                                    RequiredError="Diastolic reading is required"
+                                    Variant="Variant.Outlined"
+                                    Adornment="Adornment.End"
+                                    AdornmentText="mmHg" />
+
+                    <!-- Pulse -->
+                    <MudNumericField @bind-Value="reading.Pulse"
+                                    Label="Pulse (bpm)"
+                                    Min="0"
+                                    Max="300"
+                                    Variant="Variant.Outlined"
+                                    Adornment="Adornment.End"
+                                    AdornmentText="bpm"
+                                    Helpertext="Optional" />
+
+                    <!-- Date/Time -->
+                    <MudDatePicker @bind-Date="recordingDate"
+                                 Label="Date"
+                                 Variant="Variant.Outlined"
+                                 Required="true"
+                                 RequiredError="Date is required" />
+
+                    <MudTimePicker @bind-Time="recordingTime"
+                                 Label="Time"
+                                 Variant="Variant.Outlined"
+                                 Required="true"
+                                 RequiredError="Time is required" />
+
+                    <!-- Notes -->
+                    <MudTextField @bind-Value="reading.Notes"
+                                 Label="Notes"
+                                 Placeholder="Any notes about this reading (optional)"
+                                 Variant="Variant.Outlined"
+                                 Lines="4"
+                                 Helpertext="e.g., 'Morning reading', 'After exercise', etc." />
+
+                    <!-- Category Display -->
+                    @if (!string.IsNullOrEmpty(currentCategory))
+                    {
+                        <MudAlert Severity="@GetSeverity(currentCategory)" Variant="Variant.Outlined" Class="mt-3">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                <MudIcon Icon="@Icons.Material.Filled.Info" />
+                                <MudText>Category: <strong>@currentCategory</strong></MudText>
+                            </MudStack>
+                        </MudAlert>
+                    }
+
+                    <!-- Buttons -->
+                    <MudStack Row="true" Spacing="2" Class="mt-4">
+                        <MudButton Variant="Variant.Filled"
+                                  Color="Color.Primary"
+                                  Size="Size.Large"
+                                  OnClick="@SaveReading"
+                                  FullWidth="true"
+                                  Disabled="@isLoading">
+                            @if (isLoading)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                                <MudText Class="ms-2">Saving...</MudText>
+                            }
+                            else
+                            {
+                                <MudStack Row="true" Spacing="1">
+                                    <MudIcon Icon="@Icons.Material.Filled.Save" />
+                                    <span>Save Reading</span>
+                                </MudStack>
+                            }
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined"
+                                  Color="Color.Default"
+                                  Size="Size.Large"
+                                  OnClick="@ClearForm"
+                                  FullWidth="true"
+                                  Disabled="@isLoading">
+                            Clear
+                        </MudButton>
+                    </MudStack>
+
+                    <!-- Error Messages -->
+                    @if (errors.Count > 0)
+                    {
+                        <MudAlert Severity="Severity.Error" Class="mt-3">
+                            <MudList T="string">
+                                @foreach (var error in errors)
+                                {
+                                    <MudListItem T="string" Icon="@Icons.Material.Filled.Error" IconColor="Color.Error">
+                                        @error
+                                    </MudListItem>
+                                }
+                            </MudList>
+                        </MudAlert>
+                    }
+                </MudStack>
+            </MudForm>
+        </MudPaper>
+
+        <!-- Info Card -->
+        <MudPaper Elevation="1" Class="pa-4">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h6">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Size="Size.Small" /> Measurement Guide
+                </MudText>
+                <MudText Typo="Typo.body2" Class="mt-2">
+                    <strong>Systolic:</strong> The pressure when your heart beats (top number)
+                </MudText>
+                <MudText Typo="Typo.body2">
+                    <strong>Diastolic:</strong> The pressure when your heart rests (bottom number)
+                </MudText>
+                <MudText Typo="Typo.body2">
+                    <strong>Pulse:</strong> The number of heartbeats per minute
+                </MudText>
+            </MudStack>
+        </MudPaper>
+    </MudStack>
+</MudContainer>
+
+@code {
+    private MudForm? form;
+    private bool success = false;
+    private bool isLoading = false;
+    private ICollection<string> errors = new List<string>();
+    private string currentCategory = string.Empty;
+
+    private BloodPressureReadingInput reading = new();
+    private DateTime? recordingDate;
+    private TimeSpan? recordingTime;
+
+    protected override void OnInitialized()
+    {
+        reading.RecordedAt = DateTime.Now;
+        recordingDate = DateTime.Now;
+        recordingTime = DateTime.Now.TimeOfDay;
+    }
+
+    private async Task SaveReading()
+    {
+        if (form == null) return;
+
+        await form.ValidateAsync();
+
+        if (!form.IsValid || !recordingDate.HasValue || !recordingTime.HasValue)
+        {
+            Snackbar.Add("Please fix the errors before saving.", Severity.Error);
+            return;
+        }
+
+        isLoading = true;
+
+        try
+        {
+            // Combine date and time
+            reading.RecordedAt = recordingDate.Value.Date.Add(recordingTime.Value);
+
+            // Temporary user ID - replace with actual authentication later
+            Guid userId = Guid.Parse("12345678-1234-1234-1234-123456789012");
+
+            await BloodPressureService.RecordReadingAsync(
+                userId,
+                reading.Systolic,
+                reading.Diastolic,
+                reading.Pulse,
+                reading.RecordedAt,
+                reading.Notes
+            );
+
+            Snackbar.Add("Blood pressure reading saved successfully!", Severity.Success);
+            await Task.Delay(1000);
+            NavigationManager.NavigateTo("/reading-history");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error saving reading: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ClearForm()
+    {
+        reading = new();
+        recordingDate = DateTime.Now;
+        recordingTime = DateTime.Now.TimeOfDay;
+        errors.Clear();
+        currentCategory = string.Empty;
+    }
+
+    private async Task OnReadingChange()
+    {
+        if (reading.Systolic > 0 && reading.Diastolic > 0)
+        {
+            currentCategory = BloodPressureService.GetBloodPressureCategory(reading.Systolic, reading.Diastolic);
+            StateHasChanged();
+        }
+    }
+
+    private Severity GetSeverity(string category) => category switch
+    {
+        "Normal" => Severity.Success,
+        "Elevated" => Severity.Warning,
+        "Stage 1 Hypertension" => Severity.Warning,
+        "Stage 2 Hypertension" => Severity.Error,
+        "Hypertensive Crisis" => Severity.Error,
+        _ => Severity.Info
+    };
+
+    private class BloodPressureReadingInput
+    {
+        public int Systolic { get; set; }
+        public int Diastolic { get; set; }
+        public int? Pulse { get; set; }
+        public DateTime RecordedAt { get; set; }
+        public string? Notes { get; set; }
+    }
+}

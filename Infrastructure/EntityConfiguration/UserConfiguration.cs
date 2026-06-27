@@ -16,7 +16,7 @@ public class UserConfiguration : IEntityTypeConfiguration<UserEntity>
         builder.Property(x => x.Name).HasColumnName("Name").HasMaxLength(100);
         builder.Property(x => x.DateOfBirth).HasColumnName("DateOfBirth");
         builder.Property(x => x.Gender).HasColumnName("Gender")
-            .HasDefaultValue(EnumGender.Other)
+            .HasDefaultValue(EnumGender.Unknown)
             .HasConversion(new GenderValueConverter());
         builder.Property(x => x.CreatedOn).HasColumnName("CreatedOn");
 

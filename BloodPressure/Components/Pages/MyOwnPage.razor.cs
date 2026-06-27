@@ -15,6 +15,7 @@ namespace BloodPressure.Components.Pages
             var users =  await BPContext.Users.ToListAsync();
 
             if (users.Any())
+
             {
                 foreach (var user in users)
                 {
